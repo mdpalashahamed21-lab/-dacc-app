@@ -1,0 +1,10 @@
+{
+  "name": "DACC Student Management",
+  "short_name": "DACC",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8f5",
+  "theme_color": "#16734a",
+  "description": "Dependent Academic Coaching Center student management"
+}
