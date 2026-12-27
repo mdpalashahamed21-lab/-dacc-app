@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#16734a"><link rel="manifest" href="manifest.json">
+<title>DACC — Student Management</title>
+<style>
+:root{--g:#16734a;--bg:#f4f8f5;--ink:#18231d;--muted:#718078;--line:#e4ece7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--g);color:#fff;padding:22px 18px 26px;border-radius:0 0 22px 22px}
+header small{opacity:.85}header h1{margin:8px 0 4px;font-size:25px}header p{margin:0;opacity:.88}
+main{padding:18px;max-width:760px;margin:auto;padding-bottom:90px}.section{font-size:19px;font-weight:700;margin:22px 0 12px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card,.panel,.action{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:0 3px 14px #173c2410}
+.card small{color:var(--muted)}.num{font-size:28px;font-weight:750;margin:8px 0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}.action{font-weight:650;text-align:center;color:var(--g);cursor:pointer}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));z-index:3}
+nav button{border:0;background:none;color:#6c7c73;font-size:12px;padding:4px}nav button.active{color:var(--g);font-weight:700}
+.view{display:none}.view.active{display:block}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d7e2da;border-radius:10px;margin:6px 0 12px;font:inherit;background:white}
+label{font-size:13px;color:var(--muted)}button.primary{background:var(--g);color:white;border:0;border-radius:10px;padding:12px 16px;font-weight:700;width:100%}
+.student{padding:12px 0;border-bottom:1px solid var(--line)}.student:last-child{border:0}.muted{color:var(--muted);font-size:13px}.pill{background:#e7f4ec;color:var(--g);padding:4px 8px;border-radius:20px;font-size:12px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+<header><small id="today"></small><h1>DACC Dashboard</h1><p>Dependent Academic Coaching Center</p></header>
+<main>
+<section id="home" class="view active">
+<div class="section">Welcome to DACC</div>
+<div class="cards">
+<div class="card"><small>♙ Total Students</small><div class="num" id="count">0</div></div>
+<div class="card"><small>✓ Attendance Today</small><div class="num" id="att">0</div></div>
+<div class="card"><small>৳ Fee Collection</small><div class="num" id="fees">৳0</div></div>
+<div class="card"><small>▣ Classes</small><div class="num">—</div></div>
+</div>
+<div class="section">Quick Actions</div>
+<div class="actions"><div class="action" onclick="show('students')">♙<br><br>Add Student</div><div class="action" onclick="show('attendance')">✓<br><br>Attendance</div><div class="action" onclick="show('fees')">৳<br><br>Record Payment</div><div class="action" onclick="show('reports')">▤<br><br>Reports</div></div>
+<p class="muted">Data is saved in this browser on this device. This version does not sync between phones.</p>
+</section>
+<section id="students" class="view">
+<div class="section">Student Management</div><div class="panel">
+<label>Student name</label><input id="sname" placeholder="Full name">
+<label>Class</label><input id="sclass" placeholder="e.g. Class 10">
+<label>Roll</label><input id="sroll" placeholder="Roll number">
+<label>Phone</label><input id="sphone" placeholder="Phone number">
+<label>Monthly fee (৳)</label><input id="sfee" type="number" placeholder="0">
+<label>Address</label><textarea id="saddress" placeholder="Address"></textarea>
+<button class="primary" onclick="addStudent()">Save Student</button></div>
+<div class="section">Student List</div><div class="panel" id="studentList">No students added yet.</div>
+</section>
+<section id="attendance" class="view">
+<div class="section">Daily Attendance</div><div class="panel">
+<label>Date</label><input type="date" id="adate">
+<label>Class</label><input id="aclass" placeholder="e.g. Class 10">
+<div id="attendanceList" class="muted">Add students first.</div>
+<button class="primary" onclick="saveAttendance()">Save Attendance</button></div>
+</section>
+<section id="fees" class="view">
+<div class="section">Fee Management</div><div class="panel">
+<label>Student</label><select id="paystudent"></select>
+<label>Amount (৳)</label><input id="payamount" type="number" placeholder="Amount">
+<label>Date</label><input id="paydate" type="date">
+<button class="primary" onclick="addPayment()">Record Payment</button></div>
+<div class="section">Recent Payments</div><div class="panel" id="paymentList">No payments yet.</div>
+</section>
+<section id="reports" class="view"><div class="section">Reports</div><div class="panel"><p>Export student records as CSV.</p><button class="primary" onclick="exportCSV()">Export Students CSV</button></div></section>
+</main>
+<nav><button class="active" onclick="show('home',this)">▦<br>Home</button><button onclick="show('students',this)">♙<br>Students</button><button onclick="show('attendance',this)">✓<br>Attendance</button><button onclick="show('fees',this)">৳<br>Fees</button><button onclick="show('reports',this)">▤<br>Reports</button></nav>
+<script>
+const get=k=>JSON.parse(localStorage.getItem('dacc_'+k)||'[]'), put=(k,v)=>localStorage.setItem('dacc_'+k,JSON.stringify(v));
+const today=new Date().toISOString().slice(0,10);document.getElementById('today').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+adate.value=today;paydate.value=today;
+function show(id,btn){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');refresh()}
+function addStudent(){let name=sname.value.trim();if(!name){alert('Enter student name');return}let a=get('students');a.push({id:Date.now(),name,cls:sclass.value,roll:sroll.value,phone:sphone.value,fee:Number(sfee.value||0),address:saddress.value});put('students',a);['sname','sclass','sroll','sphone','sfee','saddress'].forEach(id=>document.getElementById(id).value='');refresh();alert('Student saved')}
+function saveAttendance(){let cls=aclass.value.trim(),date=adate.value;if(!cls){alert('Enter class');return}let rec=get('attendance'),items=[...document.querySelectorAll('[data-att]')].map(x=>({id:Number(x.dataset.att),status:x.value}));let existing=rec.findIndex(x=>x.cls===cls&&x.date===date);let item={cls,date,items};if(existing>=0)rec[existing]=item;else rec.push(item);put('attendance',rec);refresh();alert('Attendance saved/updated')}
+function addPayment(){let id=Number(paystudent.value),amount=Number(payamount.value);if(!id||amount<=0){alert('Select student and enter amount');return}let a=get('payments');a.unshift({id,amount,date:paydate.value||today});put('payments',a);payamount.value='';refresh();alert('Payment recorded')}
+function refresh(){let s=get('students'),p=get('payments'),a=get('attendance');count.textContent=s.length;fees.textContent='৳'+p.reduce((n,x)=>n+x.amount,0);att.textContent=a.filter(x=>x.date===today).reduce((n,x)=>n+x.items.filter(y=>y.status==='Present').length,0);studentList.innerHTML=s.length?s.map(x=>`<div class="student"><div class="row"><b>${esc(x.name)}</b><span class="pill">${esc(x.cls||'—')}</span></div><div class="muted">Roll: ${esc(x.roll||'—')} · ${esc(x.phone||'')}</div></div>`).join(''):'No students added yet.';
+paystudent.innerHTML='<option value="">Select student</option>'+s.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');
+let cls=aclass.value.trim();let ss=s.filter(x=>!cls||x.cls.toLowerCase()===cls.toLowerCase());attendanceList.innerHTML=ss.length?ss.map(x=>`<div class="student row"><span>${esc(x.name)} <small class="muted">(${esc(x.roll||'—')})</small></span><select data-att="${x.id}" style="width:125px;margin:0"><option>Present</option><option>Absent</option><option>Late</option></select></div>`).join(''):'No students for this class.';paymentList.innerHTML=p.length?p.slice(0,20).map(x=>`<div class="student row"><span>${esc(s.find(y=>y.id===x.id)?.name||'Student')}<small class="muted"> · ${x.date}</small></span><b>৳${x.amount}</b></div>`).join(''):'No payments yet.'}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportCSV(){let s=get('students'),rows=[['Name','Class','Roll','Phone','Monthly Fee','Address'],...s.map(x=>[x.name,x.cls,x.roll,x.phone,x.fee,x.address])];let csv=rows.map(r=>r.map(v=>'"'+String(v||'').replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='DACC_Students.csv';a.click();URL.revokeObjectURL(a.href)}
+refresh();aclass.addEventListener('input',refresh);
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script></body></html>
